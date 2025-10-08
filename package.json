@@ -1,0 +1,23 @@
+{
+  "name": "sora2-github-actions",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/bot.ts",
+    "start": "NODE_ENV=production tsx src/bot.ts",
+    "typecheck": "tsc --noEmit",
+    "register-commands": "tsx src/scripts/registerCommands.ts"
+  },
+  "dependencies": {
+    "discord.js": "^14.15.3",
+    "dotenv": "^16.4.5",
+    "openai": "^4.27.0",
+    "pino": "^9.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.5.0",
+    "pino-pretty": "^11.2.2",
+    "tsx": "^4.15.6",
+    "typescript": "^5.5.4"
+  }
+}

@@ -46,11 +46,18 @@ const renderTimeoutMessage = (video: SoraVideo) =>
   ].join("\n");
 
 export const handleVideoCommand = async (interaction: ChatInputCommandInteraction) => {
+  // できるだけ早くdeferReplyを呼んで3秒タイムアウトを回避
+  const ephemeral = interaction.options.getBoolean("private") ?? false;
+  
+  // インタラクションが既に応答済みかチェック
+  if (!interaction.deferred && !interaction.replied) {
+    await interaction.deferReply({ flags: ephemeral ? 64 : undefined });
+  }
+
   const model = MODEL_BY_COMMAND[interaction.commandName];
   if (!model) {
-    await interaction.reply({
+    await interaction.editReply({
       content: "未知のコマンドです。",
-      flags: 64,
     });
     return;
   }
@@ -59,17 +66,13 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
   const seconds =
     interaction.options.getInteger("seconds") ?? appConfig.defaultVideoSeconds;
   const size = interaction.options.getString("size") ?? appConfig.defaultVideoSize;
-  const ephemeral = interaction.options.getBoolean("private") ?? false;
 
   if (prompt.length < 3) {
-    await interaction.reply({
+    await interaction.editReply({
       content: "プロンプトは3文字以上で入力してください。",
-      flags: ephemeral ? 64 : undefined,
     });
     return;
   }
-
-  await interaction.deferReply({ flags: ephemeral ? 64 : undefined });
 
   let video: SoraVideo;
   try {

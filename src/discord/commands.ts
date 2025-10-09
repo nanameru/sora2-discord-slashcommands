@@ -26,14 +26,10 @@ const sizeOption = (option: SlashCommandStringOption) =>
     .setDescription("動画の解像度（幅x高さ）。例: 1280x720")
     .setRequired(false)
     .addChoices(
-      { name: "1280x720 (HD 横 - YouTube)", value: "1280x720" },
-      { name: "1920x1080 (Full HD 横 - YouTube/X)", value: "1920x1080" },
-      { name: "1024x576 (横 - X/Facebook)", value: "1024x576" },
-      { name: "768x512 (横 - 汎用)", value: "768x512" },
-      { name: "720x1280 (HD 縦 - Instagram/TikTok)", value: "720x1280" },
-      { name: "1080x1920 (Full HD 縦 - Instagram/TikTok/X)", value: "1080x1920" },
-      { name: "576x1024 (縦 - TikTok/Instagram)", value: "576x1024" },
-      { name: "512x768 (縦 - 汎用)", value: "512x768" },
+      { name: "1280x720 (横 - YouTube/X/汎用)", value: "1280x720" },
+      { name: "1792x1024 (横 - ワイド/シネマティック)", value: "1792x1024" },
+      { name: "720x1280 (縦 - Instagram/TikTok/YouTube Shorts)", value: "720x1280" },
+      { name: "1024x1792 (縦 - Instagram/TikTok 高品質)", value: "1024x1792" },
     );
 
 const privateOption = (option: SlashCommandBooleanOption) =>

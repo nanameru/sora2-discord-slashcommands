@@ -84,16 +84,27 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
     });
   } catch (error) {
     logger.error({ err: error }, "Failed to create Sora video job");
-    await interaction.editReply({
-      content: "Sora APIへのリクエストに失敗しました。プロンプト内容や再試行のタイミングを変えてみてください。",
-    });
+    
+    // インタラクションがまだ有効かチェック
+    try {
+      await interaction.editReply({
+        content: "Sora APIへのリクエストに失敗しました。プロンプト内容（人物や著作権のある内容は使用できません）や再試行のタイミングを変えてみてください。",
+      });
+    } catch (replyError) {
+      logger.error({ err: replyError }, "Failed to send error message - interaction may be expired");
+    }
     return;
   }
 
-  await interaction.editReply({
-    embeds: [formatStatusEmbed(video, prompt, model)],
-    content: "動画生成ジョブを開始しました。",
-  });
+  try {
+    await interaction.editReply({
+      embeds: [formatStatusEmbed(video, prompt, model)],
+      content: "動画生成ジョブを開始しました。",
+    });
+  } catch (err) {
+    logger.error({ err }, "Failed to send initial message");
+    return;
+  }
 
   let attempts = 0;
   let lastProgress = video.progress ?? 0;
@@ -109,10 +120,16 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
       if (latest.status !== lastStatus || Math.abs(progress - lastProgress) >= 5 || attempts % 3 === 0) {
         lastStatus = latest.status;
         lastProgress = progress;
-        await interaction.editReply({
-          embeds: [formatStatusEmbed(latest, prompt, model)],
-          content: latest.status === "completed" ? "動画生成が完了しました！" : "動画生成を継続しています…",
-        });
+        
+        try {
+          await interaction.editReply({
+            embeds: [formatStatusEmbed(latest, prompt, model)],
+            content: latest.status === "completed" ? "動画生成が完了しました！" : "動画生成を継続しています…",
+          });
+        } catch (err) {
+          // インタラクション期限切れの場合は無視（ポーリングは継続）
+          logger.warn({ err }, "Failed to update progress - interaction may be expired");
+        }
       }
     },
   });
@@ -122,18 +139,26 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
       pollResult.errorMessage ??
       "Sora で動画生成に失敗しました。プロンプトやパラメータを調整して再度お試しください。";
 
-    await interaction.editReply({
-      content: description,
-      embeds: [],
-    });
+    try {
+      await interaction.editReply({
+        content: description,
+        embeds: [],
+      });
+    } catch (err) {
+      logger.error({ err }, "Failed to send failure message");
+    }
     return;
   }
 
   if (pollResult.status !== "completed") {
-    await interaction.editReply({
-      content: renderTimeoutMessage(pollResult.video),
-      embeds: [],
-    });
+    try {
+      await interaction.editReply({
+        content: renderTimeoutMessage(pollResult.video),
+        embeds: [],
+      });
+    } catch (err) {
+      logger.error({ err }, "Failed to send timeout message");
+    }
     return;
   }
 
@@ -142,39 +167,52 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
     const sizeMb = buffer.byteLength / (1024 * 1024);
 
     if (sizeMb > appConfig.attachmentSizeLimitMb) {
-      await interaction.editReply({
-        content: [
-          "動画生成は完了しましたが、Discordの添付ファイル制限を超える可能性があるため直接送信できません。",
-          `サイズ: ${sizeMb.toFixed(2)} MB / 設定上限: ${appConfig.attachmentSizeLimitMb} MB`,
-          "別のストレージに格納する仕組みを用意するか、秒数や解像度を下げて再度お試しください。",
-          `ジョブID: \`${pollResult.video.id}\``,
-        ].join("\n"),
-        embeds: [],
-      });
+      try {
+        await interaction.editReply({
+          content: [
+            "動画生成は完了しましたが、Discordの添付ファイル制限を超える可能性があるため直接送信できません。",
+            `サイズ: ${sizeMb.toFixed(2)} MB / 設定上限: ${appConfig.attachmentSizeLimitMb} MB`,
+            "別のストレージに格納する仕組みを用意するか、秒数や解像度を下げて再度お試しください。",
+            `ジョブID: \`${pollResult.video.id}\``,
+          ].join("\n"),
+          embeds: [],
+        });
+      } catch (err) {
+        logger.error({ err }, "Failed to send size limit message");
+      }
       return;
     }
 
-    await interaction.editReply({
-      content: "動画生成が完了しました！",
-      embeds: [
-        formatStatusEmbed(
-          { ...pollResult.video, status: "completed", progress: 100 },
-          prompt,
-          model
-        ),
-      ],
-      files: [
-        {
-          name: `sora-${pollResult.video.id}.mp4`,
-          attachment: buffer,
-        },
-      ],
-    });
+    try {
+      await interaction.editReply({
+        content: "動画生成が完了しました！",
+        embeds: [
+          formatStatusEmbed(
+            { ...pollResult.video, status: "completed", progress: 100 },
+            prompt,
+            model
+          ),
+        ],
+        files: [
+          {
+            name: `sora-${pollResult.video.id}.mp4`,
+            attachment: buffer,
+          },
+        ],
+      });
+    } catch (err) {
+      logger.error({ err }, "Failed to send completed video");
+    }
   } catch (error) {
     logger.error({ err: error, videoId: pollResult.video.id }, "Failed to download or send Sora video");
-    await interaction.editReply({
-      content: "動画生成は完了しましたが、ダウンロードまたはDiscordへの送信中にエラーが発生しました。",
-      embeds: [],
-    });
+    
+    try {
+      await interaction.editReply({
+        content: "動画生成は完了しましたが、ダウンロードまたはDiscordへの送信中にエラーが発生しました。",
+        embeds: [],
+      });
+    } catch (replyError) {
+      logger.error({ err: replyError }, "Failed to send error message - interaction may be expired");
+    }
   }
 };

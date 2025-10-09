@@ -15,10 +15,13 @@ const promptOption = (option: SlashCommandStringOption) =>
 const secondsOption = (option: SlashCommandIntegerOption) =>
   option
     .setName("seconds")
-    .setDescription("動画の長さ（秒）。未指定の場合はデフォルト値を使用します")
+    .setDescription("動画の長さ（秒）")
     .setRequired(false)
-    .setMinValue(1)
-    .setMaxValue(60);
+    .addChoices(
+      { name: "4秒（短め）", value: 4 },
+      { name: "8秒（推奨）", value: 8 },
+      { name: "12秒（長め）", value: 12 },
+    );
 
 const sizeOption = (option: SlashCommandStringOption) =>
   option

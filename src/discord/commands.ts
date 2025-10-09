@@ -19,7 +19,7 @@ const secondsOption = (option: SlashCommandIntegerOption) =>
     .setRequired(false)
     .addChoices(
       { name: "4秒（短め）", value: 4 },
-      { name: "8秒（推奨）", value: 8 },
+      { name: "8秒（推奨・デフォルト）", value: 8 },
       { name: "12秒（長め）", value: 12 },
     );
 

@@ -7,7 +7,7 @@ const client = new Client({
   intents: [GatewayIntentBits.Guilds],
 });
 
-client.once("ready", () => {
+client.once("clientReady", () => {
   logger.info({ tag: client.user?.tag }, "Discord bot logged in");
 });
 
@@ -27,7 +27,7 @@ client.on("interactionCreate", async (interaction) => {
     } else {
       await interaction.reply({
         content: "内部エラーが発生しました。少し待ってから再度コマンドを実行してください。",
-        ephemeral: true,
+        flags: 64,
       });
     }
   }

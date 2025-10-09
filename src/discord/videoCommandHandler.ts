@@ -50,7 +50,7 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
   if (!model) {
     await interaction.reply({
       content: "未知のコマンドです。",
-      ephemeral: true,
+      flags: 64,
     });
     return;
   }
@@ -64,12 +64,12 @@ export const handleVideoCommand = async (interaction: ChatInputCommandInteractio
   if (prompt.length < 3) {
     await interaction.reply({
       content: "プロンプトは3文字以上で入力してください。",
-      ephemeral: true,
+      flags: ephemeral ? 64 : undefined,
     });
     return;
   }
 
-  await interaction.deferReply({ ephemeral });
+  await interaction.deferReply({ flags: ephemeral ? 64 : undefined });
 
   let video: SoraVideo;
   try {

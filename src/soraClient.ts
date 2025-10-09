@@ -83,7 +83,20 @@ export class SoraClient {
       body: form,
     });
 
-    await assertOk(response, "Create video");
+    if (!response.ok) {
+      let errorDetails = `Status: ${response.status}`;
+      try {
+        const errorBody = await response.json();
+        errorDetails = JSON.stringify(errorBody, null, 2);
+        logger.error({ errorBody }, "Sora API error response");
+      } catch {
+        const errorText = await response.text();
+        errorDetails = errorText;
+        logger.error({ errorText }, "Sora API error response (text)");
+      }
+      throw new Error(`Create video failed: ${errorDetails}`);
+    }
+
     return (await response.json()) as SoraVideo;
   }
 

@@ -20,15 +20,21 @@ client.on("interactionCreate", async (interaction) => {
     await handleVideoCommand(interaction);
   } catch (error) {
     logger.error({ err: error }, "Unhandled error while processing command");
-    if (interaction.deferred || interaction.replied) {
-      await interaction.editReply({
-        content: "内部エラーが発生しました。少し待ってから再度コマンドを実行してください。",
-      });
-    } else {
-      await interaction.reply({
-        content: "内部エラーが発生しました。少し待ってから再度コマンドを実行してください。",
-        flags: 64,
-      });
+    
+    try {
+      if (interaction.deferred || interaction.replied) {
+        await interaction.editReply({
+          content: "内部エラーが発生しました。少し待ってから再度コマンドを実行してください。",
+        });
+      } else {
+        await interaction.reply({
+          content: "内部エラーが発生しました。少し待ってから再度コマンドを実行してください。",
+          flags: 64,
+        });
+      }
+    } catch (replyError) {
+      // インタラクションのトークンが期限切れの場合はログのみ出力
+      logger.error({ err: replyError }, "Failed to send error response to user");
     }
   }
 });

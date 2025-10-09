@@ -32,7 +32,7 @@ export const appConfig = {
   defaultVideoSeconds: optionalNumber("SORA_DEFAULT_SECONDS", 8),
   defaultVideoSize: process.env.SORA_DEFAULT_SIZE ?? "1280x720",
   pollIntervalMs: optionalNumber("SORA_POLL_INTERVAL_MS", 10_000),
-  pollTimeoutMs: optionalNumber("SORA_POLL_TIMEOUT_MS", 15 * 60 * 1000),
+  pollTimeoutMs: optionalNumber("SORA_POLL_TIMEOUT_MS", 10 * 60 * 1000),
   attachmentSizeLimitMb: optionalNumber("DISCORD_ATTACHMENT_SIZE_MB", 25),
 };
 

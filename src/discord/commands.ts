@@ -23,13 +23,11 @@ const secondsOption = (option: SlashCommandIntegerOption) =>
 const sizeOption = (option: SlashCommandStringOption) =>
   option
     .setName("size")
-    .setDescription("動画の解像度（幅x高さ）。例: 1280x720")
+    .setDescription("動画の解像度（幅x高さ）")
     .setRequired(false)
     .addChoices(
-      { name: "1280x720 (横 - YouTube/X/汎用)", value: "1280x720" },
-      { name: "1792x1024 (横 - ワイド/シネマティック)", value: "1792x1024" },
+      { name: "1280x720 (横 - YouTube/X/Facebook)", value: "1280x720" },
       { name: "720x1280 (縦 - Instagram/TikTok/YouTube Shorts)", value: "720x1280" },
-      { name: "1024x1792 (縦 - Instagram/TikTok 高品質)", value: "1024x1792" },
     );
 
 const privateOption = (option: SlashCommandBooleanOption) =>

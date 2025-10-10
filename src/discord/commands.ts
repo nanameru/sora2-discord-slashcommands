@@ -5,6 +5,37 @@ import {
   SlashCommandBooleanOption,
 } from "discord.js";
 
+// GPT-5コマンド用のオプション定義
+const gptPromptOption = (option: SlashCommandStringOption) =>
+  option
+    .setName("prompt")
+    .setDescription("GPT-5に質問する内容を入力します")
+    .setRequired(true)
+    .setMaxLength(2000);
+
+const reasoningEffortOption = (option: SlashCommandStringOption) =>
+  option
+    .setName("reasoning")
+    .setDescription("推論の深さを選択します（デフォルト: medium）")
+    .setRequired(false)
+    .addChoices(
+      { name: "minimal（最小・最速）", value: "minimal" },
+      { name: "low（低）", value: "low" },
+      { name: "medium（中・推奨）", value: "medium" },
+      { name: "high（高・複雑なタスク向け）", value: "high" },
+    );
+
+const verbosityOption = (option: SlashCommandStringOption) =>
+  option
+    .setName("verbosity")
+    .setDescription("出力の詳細度を選択します（デフォルト: medium）")
+    .setRequired(false)
+    .addChoices(
+      { name: "low（簡潔）", value: "low" },
+      { name: "medium（標準）", value: "medium" },
+      { name: "high（詳細）", value: "high" },
+    );
+
 const promptOption = (option: SlashCommandStringOption) =>
   option
     .setName("prompt")
@@ -55,7 +86,32 @@ export const sora2Command = new SlashCommandBuilder()
 //   .addStringOption(sizeOption)
 //   .addBooleanOption(privateOption);
 
-export const commandList = [sora2Command] as const;
+// GPT-5コマンド群
+export const gpt5Command = new SlashCommandBuilder()
+  .setName("gpt5")
+  .setDescription("GPT-5 で質問に回答します（最も高性能）")
+  .addStringOption(gptPromptOption)
+  .addStringOption(reasoningEffortOption)
+  .addStringOption(verbosityOption)
+  .addBooleanOption(privateOption);
+
+export const gpt5MiniCommand = new SlashCommandBuilder()
+  .setName("gpt5mini")
+  .setDescription("GPT-5-mini でコスト最適化された回答を生成します")
+  .addStringOption(gptPromptOption)
+  .addStringOption(reasoningEffortOption)
+  .addStringOption(verbosityOption)
+  .addBooleanOption(privateOption);
+
+export const gpt5NanoCommand = new SlashCommandBuilder()
+  .setName("gpt5nano")
+  .setDescription("GPT-5-nano で高速な回答を生成します（シンプルなタスク向け）")
+  .addStringOption(gptPromptOption)
+  .addStringOption(reasoningEffortOption)
+  .addStringOption(verbosityOption)
+  .addBooleanOption(privateOption);
+
+export const commandList = [sora2Command, gpt5Command, gpt5MiniCommand, gpt5NanoCommand] as const;
 
 // Bulk overwrite用のJSON配列
 export const commandBodies = commandList.map((cmd) => cmd.toJSON());

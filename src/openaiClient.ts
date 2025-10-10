@@ -22,14 +22,29 @@ export interface ResponsesCreateOptions {
 export interface ResponsesCreateResult {
   id: string;
   object: string;
-  created: number;
+  created_at: number;
   model: string;
-  output_text: string;
+  status: string;
+  output: Array<{
+    type: string;
+    id: string;
+    content?: Array<{
+      type: string;
+      text: string;
+      annotations: any[];
+      logprobs: any[];
+    }>;
+    role?: string;
+    status?: string;
+    summary?: any[];
+  }>;
   usage?: {
-    prompt_tokens: number;
-    completion_tokens: number;
+    input_tokens: number;
+    output_tokens: number;
     total_tokens: number;
-    reasoning_tokens?: number;
+    output_tokens_details?: {
+      reasoning_tokens?: number;
+    };
   };
 }
 
@@ -50,6 +65,23 @@ const assertOk = async (response: Response, action: string) => {
 
   throw new Error(errorMessage);
 };
+
+/**
+ * GPT-5 APIのレスポンスからテキストを抽出する
+ */
+export function extractOutputText(result: ResponsesCreateResult): string | null {
+  // output配列からtype="message"のものを探す
+  const messageOutput = result.output.find((item) => item.type === "message");
+  
+  if (!messageOutput || !messageOutput.content) {
+    return null;
+  }
+
+  // content配列からtype="output_text"のものを探す
+  const textContent = messageOutput.content.find((item) => item.type === "output_text");
+  
+  return textContent?.text ?? null;
+}
 
 export class OpenAIClient {
   constructor(private readonly apiKey: string) {}

@@ -1,6 +1,6 @@
 import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 import { logger } from "../logger.js";
-import { openaiClient } from "../openaiClient.js";
+import { openaiClient, extractOutputText } from "../openaiClient.js";
 import type { ReasoningEffort, TextVerbosity } from "../openaiClient.js";
 
 const MODEL_BY_COMMAND: Record<string, string> = {
@@ -12,12 +12,13 @@ const MODEL_BY_COMMAND: Record<string, string> = {
 const formatResponseEmbed = (
   result: {
     model: string;
-    output_text: string;
     usage?: {
-      prompt_tokens: number;
-      completion_tokens: number;
+      input_tokens: number;
+      output_tokens: number;
       total_tokens: number;
-      reasoning_tokens?: number;
+      output_tokens_details?: {
+        reasoning_tokens?: number;
+      };
     };
   },
   prompt: string,
@@ -39,9 +40,11 @@ const formatResponseEmbed = (
 
   if (result.usage) {
     const usageText = [
-      `入力: ${result.usage.prompt_tokens}`,
-      `出力: ${result.usage.completion_tokens}`,
-      result.usage.reasoning_tokens ? `推論: ${result.usage.reasoning_tokens}` : null,
+      `入力: ${result.usage.input_tokens}`,
+      `出力: ${result.usage.output_tokens}`,
+      result.usage.output_tokens_details?.reasoning_tokens 
+        ? `推論: ${result.usage.output_tokens_details.reasoning_tokens}` 
+        : null,
       `合計: ${result.usage.total_tokens}`,
     ]
       .filter(Boolean)
@@ -140,20 +143,22 @@ ${referencedContent}
       max_output_tokens: 4000, // Discord の文字数制限を考慮
     });
 
-    // レスポンスの検証
+    // レスポンスの検証とテキスト抽出
     logger.info({ fullResult: result }, "Full API response received");
 
-    if (!result || !result.output_text) {
+    const outputText = extractOutputText(result);
+
+    if (!outputText) {
       logger.error(
         { 
           result, 
           hasResult: !!result,
-          hasOutputText: result ? !!result.output_text : false 
+          outputStructure: result?.output 
         }, 
-        "Invalid API response structure"
+        "Could not extract output text from API response"
       );
       await interaction.editReply({
-        content: "APIから無効なレスポンスが返されました。APIキーまたは権限を確認してください。",
+        content: "APIレスポンスからテキストを抽出できませんでした。APIの仕様が変更された可能性があります。",
       });
       return;
     }
@@ -162,13 +167,12 @@ ${referencedContent}
       {
         model: result.model,
         usage: result.usage,
-        outputLength: result.output_text.length,
+        outputLength: outputText.length,
       },
       "GPT-5 response generated"
     );
 
     // 出力が長すぎる場合は分割して送信
-    const outputText = result.output_text;
     const maxLength = 2000; // Discordの1メッセージあたりの文字数制限
 
     if (outputText.length <= maxLength) {

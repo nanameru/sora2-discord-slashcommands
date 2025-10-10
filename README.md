@@ -27,8 +27,7 @@ Discord の Slash コマンドから Sora 2 動画生成と GPT-5 チャット�
    - `DISCORD_TOKEN`: Bot のトークン
    - `DISCORD_APP_ID`: アプリケーション ID
    - `DISCORD_GUILD_ID`: 任意。指定するとそのギルド限定で Slash コマンドを登録します（開発時に便利）
-   - `SORA_API_KEY`: OpenAI API キー（Sora用）
-   - `OPENAI_API_KEY`: OpenAI API キー（GPT-5用）
+   - `SORA_API_KEY`: OpenAI API キー（Sora 2 と GPT-5 の両方で使用）
    - `SORA_DEFAULT_SECONDS` / `SORA_DEFAULT_SIZE`: デフォルトの動画長・解像度
    - `SORA_POLL_INTERVAL_MS`: ジョブ進捗をポーリングする間隔（ミリ秒）
    - `SORA_POLL_TIMEOUT_MS`: 完了待ちの最大時間（ミリ秒）

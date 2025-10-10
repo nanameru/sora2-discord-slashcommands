@@ -28,7 +28,8 @@ export const appConfig = {
   discordToken: requiredEnv("DISCORD_TOKEN"),
   discordAppId: requiredEnv("DISCORD_APP_ID"),
   soraApiKey: requiredEnv("SORA_API_KEY"),
-  openaiApiKey: requiredEnv("OPENAI_API_KEY"),
+  // GPT-5もSoraと同じAPI Keyを使用
+  openaiApiKey: requiredEnv("SORA_API_KEY"),
   discordGuildId: process.env.DISCORD_GUILD_ID ?? null,
   defaultVideoSeconds: optionalNumber("SORA_DEFAULT_SECONDS", 8),
   defaultVideoSize: process.env.SORA_DEFAULT_SIZE ?? "1280x720",

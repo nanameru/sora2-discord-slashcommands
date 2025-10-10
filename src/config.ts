@@ -27,7 +27,6 @@ const optionalNumber = (key: string, fallback: number): number => {
 export const appConfig = {
   discordToken: requiredEnv("DISCORD_TOKEN"),
   discordAppId: requiredEnv("DISCORD_APP_ID"),
-  soraApiKey: requiredEnv("SORA_API_KEY"),
   openaiApiKey: requiredEnv("OPENAI_API_KEY"),
   discordGuildId: process.env.DISCORD_GUILD_ID ?? null,
   defaultVideoSeconds: optionalNumber("SORA_DEFAULT_SECONDS", 8),

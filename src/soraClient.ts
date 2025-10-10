@@ -179,4 +179,4 @@ export class SoraClient {
   }
 }
 
-export const soraClient = new SoraClient(appConfig.soraApiKey);
+export const soraClient = new SoraClient(appConfig.openaiApiKey);

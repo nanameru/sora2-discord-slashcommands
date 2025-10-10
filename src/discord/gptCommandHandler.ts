@@ -140,6 +140,24 @@ ${referencedContent}
       max_output_tokens: 4000, // Discord の文字数制限を考慮
     });
 
+    // レスポンスの検証
+    logger.info({ fullResult: result }, "Full API response received");
+
+    if (!result || !result.output_text) {
+      logger.error(
+        { 
+          result, 
+          hasResult: !!result,
+          hasOutputText: result ? !!result.output_text : false 
+        }, 
+        "Invalid API response structure"
+      );
+      await interaction.editReply({
+        content: "APIから無効なレスポンスが返されました。APIキーまたは権限を確認してください。",
+      });
+      return;
+    }
+
     logger.info(
       {
         model: result.model,

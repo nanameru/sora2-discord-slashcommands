@@ -92,8 +92,23 @@ export class OpenAIClient {
       body: JSON.stringify(body),
     });
 
-    await assertOk(response, "Create response");
-    return (await response.json()) as ResponsesCreateResult;
+    if (!response.ok) {
+      let errorDetails = `Status: ${response.status}`;
+      try {
+        const errorBody = await response.json();
+        errorDetails = JSON.stringify(errorBody, null, 2);
+        logger.error({ errorBody, status: response.status }, "OpenAI API error response");
+      } catch {
+        const errorText = await response.text();
+        errorDetails = errorText;
+        logger.error({ errorText, status: response.status }, "OpenAI API error response (text)");
+      }
+      throw new Error(`Create response failed: ${errorDetails}`);
+    }
+
+    const result = (await response.json()) as ResponsesCreateResult;
+    logger.debug({ result }, "OpenAI API response parsed");
+    return result;
   }
 }
 

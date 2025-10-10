@@ -2,9 +2,14 @@ import { Client, GatewayIntentBits, InteractionType } from "discord.js";
 import { appConfig } from "./config.js";
 import { logger } from "./logger.js";
 import { handleVideoCommand } from "./discord/videoCommandHandler.js";
+import { handleGPTCommand } from "./discord/gptCommandHandler.js";
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds],
+  intents: [
+    GatewayIntentBits.Guilds,
+    GatewayIntentBits.GuildMessages,
+    GatewayIntentBits.MessageContent,
+  ],
 });
 
 client.once("clientReady", () => {
@@ -17,7 +22,20 @@ client.on("interactionCreate", async (interaction) => {
   }
 
   try {
-    await handleVideoCommand(interaction);
+    // コマンド名に基づいてハンドラーを選択
+    const commandName = interaction.commandName;
+    
+    if (commandName === "sora2" || commandName === "sora2pro") {
+      await handleVideoCommand(interaction);
+    } else if (commandName === "gpt5" || commandName === "gpt5mini" || commandName === "gpt5nano") {
+      await handleGPTCommand(interaction);
+    } else {
+      logger.warn({ commandName }, "Unknown command received");
+      await interaction.reply({
+        content: "未知のコマンドです。",
+        flags: 64,
+      });
+    }
   } catch (error) {
     logger.error({ err: error }, "Unhandled error while processing command");
     
